@@ -1,12 +1,15 @@
 # @firsttris/design
 
-The CSS design tokens, fonts and base styles shared by [haul](https://github.com/firsttris/haul) and
-[namarr](https://github.com/firsttris/namarr): a dark-first amber palette with a light theme, Geist and
-Geist Mono, and WCAG AA contrast checked in CI for both themes. CSS only, no components, no build step.
+The CSS design tokens, fonts and base styles shared by [haul](https://github.com/firsttris/haul),
+[namarr](https://github.com/firsttris/namarr), [spielstand](https://github.com/firsttris/spielstand) and
+[stellwerk](https://github.com/Speicherstadt/stellwerk): one set of neutral surfaces, lines and text in a dark and a light
+theme, two accents (amber for haul and namarr, cyan for spielstand and stellwerk), Geist and Geist Mono, and WCAG AA
+contrast checked in CI for both palettes and both themes. CSS only, no components, no build step.
 
 | File | What it holds |
 |---|---|
-| `tokens.css` | Custom properties on `:root`: colours (each a `light-dark()` pair), radii, focus ring, font stacks, and `color-scheme` from `data-theme` |
+| `tokens.css` | Custom properties on `:root`: colours (each a `light-dark()` pair) with the amber accent, radii, focus ring, font stacks, and `color-scheme` from `data-theme` |
+| `cyan.css` | `tokens.css` with the cyan accent: imports it, then overrides only the accent and what is tinted with it. Import it in place of `tokens.css` |
 | `fonts.css` | Geist Variable and Geist Mono Variable, self-hosted through Fontsource |
 | `base.css` | Optional base styles in `@layer base`: page, links (colour only), focus ring, shadcn-style checkboxes and radios, native selects with their own arrow (and `appearance: base-select` where supported), `.sr-only` |
 
@@ -16,12 +19,12 @@ The package is not on npm. Install it from GitHub by its release tag:
 
 ```json
 "dependencies": {
-  "@firsttris/design": "github:firsttris/design#v0.1.1"
+  "@firsttris/design": "github:firsttris/design#v0.2.0"
 }
 ```
 
 Renovate sees the tag (datasource `github-tags`) and opens a pull request for each new release, `bun.lock` included.
-Each release also carries the packed tarball (`…/releases/download/v0.1.1/firsttris-design-0.1.1.tgz`), but Renovate
+Each release also carries the packed tarball (`…/releases/download/v0.2.0/firsttris-design-0.2.0.tgz`), but Renovate
 cannot update a plain tarball URL.
 
 `bun install` (or npm, pnpm) then also installs `@fontsource-variable/geist` and `@fontsource-variable/geist-mono`.
@@ -42,6 +45,17 @@ Either resolve Auto in script and set `light`/`dark` (haul, `ui/src/theme.ts`), 
 Lightning CSS turn it into a fallback for older targets. Images cannot take `light-dark()`: for those, use the
 `[data-theme="light"]` selector plus `@media (prefers-color-scheme: light) { [data-theme="auto"] … }`, as `base.css` does
 for the select arrow.
+
+## Palettes
+
+`tokens.css` carries amber, the accent of haul and namarr. `cyan.css` carries cyan, the accent of spielstand and
+stellwerk: it imports `tokens.css`, overrides only `--accent*`, `--on-accent`, `--brand`, `--on-brand`, `--selected` and
+`--info`, and adds a warning (`--warn`, `--warn-bg`, `--warn-line`). Everything else (surfaces, lines, text, status, shape, type) is the same in all four apps. A cyan app imports
+`@firsttris/design/cyan.css` wherever the examples below import `tokens.css`.
+
+The amber values are pinned by a snapshot (`test/__snapshots__`): a palette for another app goes into a file of its own,
+and a change to `tokens.css` that is meant for haul and namarr updates the snapshot on purpose
+(`bun test --update-snapshots`).
 
 ## Use with plain CSS (like haul)
 
@@ -161,6 +175,23 @@ rows and notes included), in both themes
 | `--on-accent` | `#1a1208` | `#16130e` | Text and icons on --accent-fill |
 | `--brand` | `#f0a43a` | same | The logo: the same amber in both themes, with dark ink on it |
 | `--on-brand` | `#14171a` | same |  |
+
+**Accent: cyan (cyan.css)**
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--accent` | `#0a6a8e` | `#7fd0ee` | The accent as text, links, frames and focus |
+| `--accent-hover` | `#085874` | `#a9e1f5` | The accent under the pointer |
+| `--accent-fill` | `#0a6a8e` | `#7fd0ee` | The accent as a fill: primary buttons, checked boxes |
+| `--accent-fill-hover` | `#085874` | `#a9e1f5` |  |
+| `--on-accent` | `#ffffff` | `#0c1418` | Text and icons on --accent-fill |
+| `--brand` | `#7fd0ee` | same | The logo: the same cyan in both themes, with dark ink on it |
+| `--on-brand` | `#0c1418` | same |  |
+| `--selected` | `#dbeff7` | `#11272f` | Chosen rows, tinted with cyan |
+| `--info` | `#0a6a8e` | `#7fd0ee` | Information takes the accent: one accent colour, no extra blue |
+| `--warn` | `#7d5200` | `#f0b65a` | Added: warning text and icons, 4.5:1 on every surface. In amber the accent says "look here"; with cyan a warning needs its own colour |
+| `--warn-bg` | `#fbf0d8` | `#2b2212` | Added: the background of a warning note |
+| `--warn-line` | `#e2c684` | `#5c4722` | Added: the frame of a warning note |
 
 **Status (text and icons; each 4.5:1 on every surface)**
 
