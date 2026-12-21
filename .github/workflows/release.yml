@@ -1,0 +1,42 @@
+name: Release
+
+# A tag v<version> (the version in package.json): the checks of CI, then the packed tarball as an
+# asset of a GitHub release. Apps install it by its URL, without npm:
+#   "@firsttris/design": "https://github.com/firsttris/design/releases/download/v0.1.0/firsttris-design-0.1.0.tgz"
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the release
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tag matches package.json
+        run: |
+          version="$(jq -r .version package.json)"
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::Tag $TAG does not match version $version in package.json"
+            exit 1
+          fi
+      - name: Pack
+        run: |
+          file="$(npm pack --silent)"
+          echo "FILE=$file" >> "$GITHUB_ENV"
+      - name: Create release
+        run: |
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$FILE"
+          printf 'Install:\n\n```json\n"@firsttris/design": "%s"\n```\n' "$url" > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" "$FILE" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --generate-notes --verify-tag

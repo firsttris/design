@@ -1,0 +1,8 @@
+/*
+ * @firsttris/design: Geist and Geist Mono as variable fonts, served with the app (no third party
+ * is asked for them, the desktop app works offline). They come from the Fontsource packages this
+ * package depends on (SIL Open Font License 1.1, see their LICENSE); the bundler (Vite, Tailwind)
+ * copies the woff2 files into the build. tokens.css names them in --font and --mono.
+ */
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
