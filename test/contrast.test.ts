@@ -78,7 +78,8 @@ describe("tokens.css", () => {
 
 describe("cyan.css", () => {
   it("imports tokens.css first, so an app cannot get the order wrong", () => {
-    expect(cyanCss).toMatch(/^[^:]*@import "\.\/tokens\.css";\s*\n\s*\n?:root \{/m);
+    const rules = cyanCss.replace(/\/\*[\s\S]*?\*\//g, "").trim();
+    expect(rules.startsWith('@import "./tokens.css";')).toBe(true);
   });
 
   it("overrides only the accent and what is tinted with it, and adds only the warning", () => {
@@ -86,6 +87,14 @@ describe("cyan.css", () => {
       ["accent", "accent-hover", "accent-fill", "accent-fill-hover", "on-accent", "brand", "on-brand", "selected", "info"].sort(),
     );
     expect([...cyanOverrides.keys()].filter((t) => !amber.has(t)).sort()).toEqual(["warn", "warn-bg", "warn-line"]);
+  });
+
+  // Only for cyan: amber's light --accent-fill is a lighter fill and is not held to 3:1 on the surfaces
+  it.each(THEMES)("accent, information and warning read on chosen rows and notes; the accent fill stands out at 3:1 (%s)", (theme) => {
+    const ratio = (fg: string, bg: string) => contrast(hex(cyan, theme, fg), hex(cyan, theme, bg));
+    const fgs = ["accent", "accent-hover", "info", "warn"];
+    expect(["selected", "info-bg"].flatMap((bg) => fgs.filter((fg) => ratio(fg, bg) < 4.5).map((fg) => `${fg} on ${bg}`))).toEqual([]);
+    expect([...SURFACES, "selected", "info-bg"].filter((bg) => ratio("accent-fill", bg) < 3)).toEqual([]);
   });
 
   it.each(THEMES)("the warning reads at 4.5:1 on every surface and on its note (%s)", (theme) => {
