@@ -1,0 +1,26 @@
+/*
+ * @firsttris/design, cyan: the tokens of tokens.css with a cyan accent in place of amber, for
+ * spielstand and stellwerk. Import this file instead of tokens.css; it imports tokens.css first, so
+ * the order is fixed. Only the accent and what is tinted with it changes: surfaces, lines, text,
+ * status, shape and type stay the ones of tokens.css, shared by all four apps.
+ *
+ * The values come from spielstand (web/src/styles.css, "D Neutral": one accent, cyan). Information
+ * takes the accent too: one accent colour, no extra blue. test/contrast.test.ts checks this palette
+ * against the same WCAG AA floors as amber.
+ */
+@import "./tokens.css";
+
+:root {
+  /* ---- Accent: cyan ---- */
+  --accent: light-dark(#0a6a8e, #7fd0ee);
+  --accent-hover: light-dark(#085874, #a9e1f5);
+  --accent-fill: light-dark(#0a6a8e, #7fd0ee);
+  --accent-fill-hover: light-dark(#085874, #a9e1f5);
+  --on-accent: light-dark(#ffffff, #0c1418);
+  --brand: #7fd0ee;
+  --on-brand: #0c1418;
+
+  /* ---- Tinted with the accent ---- */
+  --selected: light-dark(#dbeff7, #11272f);
+  --info: light-dark(#0a6a8e, #7fd0ee);
+}

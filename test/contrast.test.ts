@@ -1,19 +1,33 @@
-// WCAG AA for the palette in tokens.css, light and dark: text 4.5:1 (1.4.3), frames of fields 3:1 (1.4.11).
+// WCAG AA for both palettes, amber (tokens.css) and cyan (cyan.css over tokens.css), light and dark:
+// text 4.5:1 (1.4.3), frames of fields 3:1 (1.4.11).
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 
 type Theme = "light" | "dark";
 type Rgb = [number, number, number];
+type Tokens = Map<string, Record<Theme, string>>;
 
-const css = readFileSync(new URL("../tokens.css", import.meta.url), "utf8");
-const root = /:root\s*\{([\s\S]*?)\n\}/.exec(css)![1]!;
-const tokens = new Map<string, Record<Theme, string>>();
-for (const [, name, value] of root.matchAll(/^\s*--([\w-]+):\s*([^;]+);/gm)) {
-  const pair = /^light-dark\((#\w+|rgb\([^)]*\)),\s*(#\w+|rgb\([^)]*\))\)$/.exec(value!.trim());
-  tokens.set(name!, pair ? { light: pair[1]!, dark: pair[2]! } : { light: value!.trim(), dark: value!.trim() });
-}
+const read = (file: string) => readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
+const rootBlock = (css: string) => /:root\s*\{([\s\S]*?)\n\}/.exec(css)![1]!;
+/** The custom properties of a file's first `:root { … }` block, each split into its light and dark value */
+const parse = (css: string): Tokens => {
+  const tokens: Tokens = new Map();
+  for (const [, name, value] of rootBlock(css).matchAll(/^\s*--([\w-]+):\s*([^;]+);/gm)) {
+    const pair = /^light-dark\((#\w+|rgb\([^)]*\)),\s*(#\w+|rgb\([^)]*\))\)$/.exec(value!.trim());
+    tokens.set(name!, pair ? { light: pair[1]!, dark: pair[2]! } : { light: value!.trim(), dark: value!.trim() });
+  }
+  return tokens;
+};
 
-const hex = (theme: Theme, name: string): Rgb => {
+const css = read("tokens.css");
+const amber = parse(css);
+const cyanCss = read("cyan.css");
+const cyanOverrides = parse(cyanCss);
+/** What the browser sees with cyan.css: tokens.css, then the overrides */
+const cyan: Tokens = new Map([...amber, ...cyanOverrides]);
+const PALETTES = { amber, cyan };
+
+const hex = (tokens: Tokens, theme: Theme, name: string): Rgb => {
   const v = tokens.get(name)?.[theme];
   if (!v || !/^#[0-9a-f]{6}$/i.test(v)) throw new Error(`--${name} is no hex colour in ${theme}: ${v}`);
   const n = Number.parseInt(v.slice(1), 16);
@@ -32,51 +46,77 @@ const contrast = (a: Rgb, b: Rgb) => {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return Math.round(((hi! + 0.05) / (lo! + 0.05)) * 100) / 100;
 };
-const ratio = (theme: Theme, fg: string, bg: string) => contrast(hex(theme, fg), hex(theme, bg));
-const misses = (theme: Theme, fgs: string[], bgs: string[], floor: number) =>
-  bgs.flatMap((bg) => fgs.filter((fg) => ratio(theme, fg, bg) < floor).map((fg) => `${fg} on ${bg}: ${ratio(theme, fg, bg)}`));
 
 /** Everything text sits on */
 const SURFACES = ["bg", "sidebar", "surface", "surface-2", "table", "table-head", "pkg-row", "dialog", "chip", "active", "hover", "btn-hover"];
 /** Every colour of text and icons */
 const TEXTS = ["text-strong", "text", "text-2", "text-3", "muted", "muted-2", "dim", "accent", "accent-hover", "ok", "err", "err-text", "info"];
 const THEMES = ["light", "dark"] as const;
+const CASES = Object.entries(PALETTES).flatMap(([palette, tokens]) => THEMES.map((theme) => ({ palette, tokens, theme })));
 
 describe("tokens.css", () => {
   it("every colour is a light-dark() pair of two different values, but the brand", () => {
-    const colours = [...tokens].filter(([, v]) => /^(#|rgb)/.test(v.light));
+    const colours = [...amber].filter(([, v]) => /^(#|rgb)/.test(v.light));
     const same = colours.filter(([name, v]) => v.light === v.dark && !name.includes("brand")).map(([name]) => name);
     expect(same).toEqual([]);
     expect(colours.length).toBeGreaterThan(40);
   });
 
   it("the theme comes from data-theme: dark by default, light, and auto by the system", () => {
-    expect(root).toContain("color-scheme: dark;");
+    expect(rootBlock(css)).toContain("color-scheme: dark;");
     expect(css).toMatch(/:root\[data-theme="light"\]\s*\{\s*color-scheme: light;/);
     expect(css).toMatch(/:root\[data-theme="dark"\]\s*\{\s*color-scheme: dark;/);
     expect(css).toMatch(/:root\[data-theme="auto"\]\s*\{\s*color-scheme: light dark;/);
   });
+
+  // haul and namarr take tokens.css as it is: a palette for another app goes into its own file. A change
+  // here that is meant for them updates the snapshot on purpose (bun test --update-snapshots).
+  it("keeps the amber values haul and namarr were made with", () => {
+    expect(Object.fromEntries(amber)).toMatchSnapshot();
+  });
 });
 
-describe.each(THEMES)("%s", (theme) => {
+describe("cyan.css", () => {
+  it("imports tokens.css first, so an app cannot get the order wrong", () => {
+    expect(cyanCss).toMatch(/^[^:]*@import "\.\/tokens\.css";\s*\n\s*\n?:root \{/m);
+  });
+
+  it("only overrides tokens of tokens.css, and only the accent and what is tinted with it", () => {
+    expect([...cyanOverrides.keys()].filter((t) => !amber.has(t))).toEqual([]);
+    expect([...cyanOverrides.keys()].sort()).toEqual(
+      ["accent", "accent-hover", "accent-fill", "accent-fill-hover", "on-accent", "brand", "on-brand", "selected", "info"].sort(),
+    );
+  });
+
+  it("every colour is a light-dark() pair of two different values, but the brand", () => {
+    const same = [...cyanOverrides].filter(([name, v]) => v.light === v.dark && !name.includes("brand")).map(([name]) => name);
+    expect(same).toEqual([]);
+  });
+});
+
+describe.each(CASES)("$palette, $theme", ({ tokens, theme }) => {
+  const ratio = (fg: string, bg: string) => contrast(hex(tokens, theme, fg), hex(tokens, theme, bg));
+  const misses = (fgs: string[], bgs: string[], floor: number) =>
+    bgs.flatMap((bg) => fgs.filter((fg) => ratio(fg, bg) < floor).map((fg) => `${fg} on ${bg}: ${ratio(fg, bg)}`));
+
   it("every text on every surface reaches 4.5:1 (WCAG 1.4.3)", () => {
-    expect(misses(theme, TEXTS, SURFACES, 4.5)).toEqual([]);
+    expect(misses(TEXTS, SURFACES, 4.5)).toEqual([]);
   });
 
   it("chosen rows and notes keep 4.5:1 for the text they carry", () => {
-    expect(misses(theme, ["text", "text-strong", "muted"], ["selected", "info-bg"], 4.5)).toEqual([]);
-    expect(misses(theme, ["err-text", "text"], ["err-bg", "err-row"], 4.5)).toEqual([]);
+    expect(misses(["text", "text-strong", "muted"], ["selected", "info-bg"], 4.5)).toEqual([]);
+    expect(misses(["err-text", "text"], ["err-bg", "err-row"], 4.5)).toEqual([]);
   });
 
   // Every surface a control can sit on, rows under the pointer, chosen and failed rows included
   // (haul's checkboxes in hovered and selected rows, namarr's radios in an active option)
   it("frames of fields, checkboxes and radios reach 3:1 on every surface (WCAG 1.4.11)", () => {
-    expect(misses(theme, ["control-line"], [...SURFACES, "selected", "info-bg", "err-bg", "err-row"], 3)).toEqual([]);
+    expect(misses(["control-line"], [...SURFACES, "selected", "info-bg", "err-bg", "err-row"], 3)).toEqual([]);
   });
 
   it("text on the accent and the brand fill reaches 4.5:1, also on hover", () => {
-    expect(misses(theme, ["on-accent"], ["accent-fill", "accent-fill-hover"], 4.5)).toEqual([]);
-    expect(misses(theme, ["on-brand"], ["brand"], 4.5)).toEqual([]);
+    expect(misses(["on-accent"], ["accent-fill", "accent-fill-hover"], 4.5)).toEqual([]);
+    expect(misses(["on-brand"], ["brand"], 4.5)).toEqual([]);
   });
 
   it("status badges keep 4.5:1 on their own tint (10 and 15 %) over the page and the surfaces", () => {
@@ -89,7 +129,13 @@ describe.each(THEMES)("%s", (theme) => {
     const failing = ["bg", "surface", "surface-2"].flatMap((surface) =>
       badges.flatMap(([fg, tone]) =>
         [0.1, 0.15]
-          .map((share) => ({ fg, tone, surface, share, ratio: contrast(hex(theme, fg), tint(hex(theme, tone), hex(theme, surface), share)) }))
+          .map((share) => ({
+            fg,
+            tone,
+            surface,
+            share,
+            ratio: contrast(hex(tokens, theme, fg), tint(hex(tokens, theme, tone), hex(tokens, theme, surface), share)),
+          }))
           .filter((b) => b.ratio < 4.5),
       ),
     );
@@ -111,15 +157,27 @@ const TAILWIND = [
 
 describe("Tailwind", () => {
   it("no token takes the name of a variable of Tailwind's default theme", () => {
-    expect([...tokens.keys()].filter((t) => TAILWIND.some((re) => re.test(t)))).toEqual([]);
+    expect([...cyan.keys()].filter((t) => TAILWIND.some((re) => re.test(t)))).toEqual([]);
   });
 });
 
+/** The rows of a README table under a bold heading: token → [light, dark] as written */
+const readmeRows = (readme: string, heading: string) => {
+  const section = readme.split(`**${heading}**`)[1]!.split(/\n\n/)[1]!;
+  return new Map([...section.matchAll(/^\| `--([\w-]+)` \| `([^`]+)` \| (`([^`]+)`|same) \|/gm)].map((m) => [m[1]!, [m[2]!, m[4] ?? m[2]!]]));
+};
+
 describe("README.md", () => {
+  const readme = read("README.md");
+
   it("documents every token, and no token that is gone", () => {
-    const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
     const documented = new Set([...readme.matchAll(/^\| `--([\w-]+)`/gm)].map((m) => m[1]!));
-    expect([...tokens.keys()].filter((t) => !documented.has(t))).toEqual([]);
-    expect([...documented].filter((t) => !tokens.has(t))).toEqual([]);
+    expect([...amber.keys()].filter((t) => !documented.has(t))).toEqual([]);
+    expect([...documented].filter((t) => !amber.has(t))).toEqual([]);
+  });
+
+  it("lists the overrides of cyan.css with their values", () => {
+    const rows = readmeRows(readme, "Accent: cyan (cyan.css)");
+    expect(Object.fromEntries(rows)).toEqual(Object.fromEntries([...cyanOverrides].map(([name, v]) => [name, [v.light, v.dark]])));
   });
 });

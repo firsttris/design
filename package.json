@@ -1,7 +1,7 @@
 {
   "name": "@firsttris/design",
-  "version": "0.1.1",
-  "description": "Shared CSS design tokens, fonts and base styles of haul and namarr",
+  "version": "0.2.0",
+  "description": "Shared CSS design tokens, fonts and base styles of haul, namarr, spielstand and stellwerk",
   "license": "AGPL-3.0-only",
   "repository": {
     "type": "git",
@@ -11,12 +11,14 @@
   "packageManager": "bun@1.4.5",
   "files": [
     "tokens.css",
+    "cyan.css",
     "fonts.css",
     "base.css"
   ],
   "style": "tokens.css",
   "exports": {
     "./tokens.css": "./tokens.css",
+    "./cyan.css": "./cyan.css",
     "./fonts.css": "./fonts.css",
     "./base.css": "./base.css",
     "./package.json": "./package.json"

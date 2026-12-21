@@ -1,0 +1,230 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`tokens.css keeps the amber values haul and namarr were made with 1`] = `
+{
+  "accent": {
+    "dark": "#f0a43a",
+    "light": "#965200",
+  },
+  "accent-fill": {
+    "dark": "#f0a43a",
+    "light": "#e8952f",
+  },
+  "accent-fill-hover": {
+    "dark": "#ffc36e",
+    "light": "#d9831c",
+  },
+  "accent-hover": {
+    "dark": "#ffc36e",
+    "light": "#7a4300",
+  },
+  "active": {
+    "dark": "#22262b",
+    "light": "#dde0e5",
+  },
+  "backdrop": {
+    "dark": "rgb(5 6 8 / 0.7)",
+    "light": "rgb(20 24 30 / 0.35)",
+  },
+  "bar-2": {
+    "dark": "#7a8494",
+    "light": "#737c8a",
+  },
+  "bg": {
+    "dark": "#0f1113",
+    "light": "#f5f6f8",
+  },
+  "brand": {
+    "dark": "#f0a43a",
+    "light": "#f0a43a",
+  },
+  "btn-hover": {
+    "dark": "#1d2025",
+    "light": "#f0f2f4",
+  },
+  "chip": {
+    "dark": "#1f2328",
+    "light": "#e8eaee",
+  },
+  "code-bg": {
+    "dark": "rgb(0 0 0 / 0.3)",
+    "light": "rgb(0 0 0 / 0.06)",
+  },
+  "control-line": {
+    "dark": "#6b727c",
+    "light": "#79808a",
+  },
+  "dialog": {
+    "dark": "#14171a",
+    "light": "#ffffff",
+  },
+  "dialog-shadow": {
+    "dark": "0 12px 32px light-dark(rgb(20 24 30 / 0.18), transparent)",
+    "light": "0 12px 32px light-dark(rgb(20 24 30 / 0.18), transparent)",
+  },
+  "dim": {
+    "dark": "#8b929c",
+    "light": "#5c636d",
+  },
+  "err": {
+    "dark": "#f07a6a",
+    "light": "#b8321f",
+  },
+  "err-bg": {
+    "dark": "#2a1b18",
+    "light": "#fdecea",
+  },
+  "err-line": {
+    "dark": "#4a2a24",
+    "light": "#f3c4bc",
+  },
+  "err-row": {
+    "dark": "#1c1414",
+    "light": "#fdf1ef",
+  },
+  "err-text": {
+    "dark": "#f5b3a8",
+    "light": "#a12c1b",
+  },
+  "focus-offset": {
+    "dark": "2px",
+    "light": "2px",
+  },
+  "focus-ring": {
+    "dark": "2px solid var(--accent)",
+    "light": "2px solid var(--accent)",
+  },
+  "font": {
+    "dark": ""Geist Variable", "Geist", system-ui, sans-serif",
+    "light": ""Geist Variable", "Geist", system-ui, sans-serif",
+  },
+  "hover": {
+    "dark": "#1b1e22",
+    "light": "#e2e5e9",
+  },
+  "info": {
+    "dark": "#5fb3ff",
+    "light": "#1a5dab",
+  },
+  "info-bg": {
+    "dark": "#1b1f24",
+    "light": "#f0f2f5",
+  },
+  "line": {
+    "dark": "#22262b",
+    "light": "#dde0e4",
+  },
+  "line-2": {
+    "dark": "#23272c",
+    "light": "#d6dae0",
+  },
+  "line-3": {
+    "dark": "#2d3238",
+    "light": "#c6ccd3",
+  },
+  "line-hover": {
+    "dark": "#3a4048",
+    "light": "#a9b0b9",
+  },
+  "line-soft": {
+    "dark": "#1d2125",
+    "light": "#e8eaed",
+  },
+  "mono": {
+    "dark": ""Geist Mono Variable", "Geist Mono", ui-monospace, monospace",
+    "light": ""Geist Mono Variable", "Geist Mono", ui-monospace, monospace",
+  },
+  "muted": {
+    "dark": "#aab0b8",
+    "light": "#4f5660",
+  },
+  "muted-2": {
+    "dark": "#9aa1ab",
+    "light": "#59606a",
+  },
+  "ok": {
+    "dark": "#6fcf97",
+    "light": "#186b3b",
+  },
+  "on-accent": {
+    "dark": "#16130e",
+    "light": "#1a1208",
+  },
+  "on-brand": {
+    "dark": "#14171a",
+    "light": "#14171a",
+  },
+  "pkg-row": {
+    "dark": "#15181c",
+    "light": "#f7f8fa",
+  },
+  "radius": {
+    "dark": "12px",
+    "light": "12px",
+  },
+  "radius-check": {
+    "dark": "4px",
+    "light": "4px",
+  },
+  "radius-control": {
+    "dark": "8px",
+    "light": "8px",
+  },
+  "radius-item": {
+    "dark": "6px",
+    "light": "6px",
+  },
+  "selected": {
+    "dark": "#2a2418",
+    "light": "#fbeed8",
+  },
+  "shadow": {
+    "dark": "rgb(0 0 0 / 0.55)",
+    "light": "rgb(20 24 30 / 0.18)",
+  },
+  "sidebar": {
+    "dark": "#14171a",
+    "light": "#eceef1",
+  },
+  "surface": {
+    "dark": "#15181b",
+    "light": "#ffffff",
+  },
+  "surface-2": {
+    "dark": "#181b1f",
+    "light": "#fafbfc",
+  },
+  "table": {
+    "dark": "#131619",
+    "light": "#ffffff",
+  },
+  "table-head": {
+    "dark": "#171a1e",
+    "light": "#f2f3f5",
+  },
+  "text": {
+    "dark": "#e7e9ec",
+    "light": "#1c1f23",
+  },
+  "text-2": {
+    "dark": "#dfe2e6",
+    "light": "#262a2f",
+  },
+  "text-3": {
+    "dark": "#c3c8cf",
+    "light": "#3b4148",
+  },
+  "text-strong": {
+    "dark": "#f5f6f7",
+    "light": "#0e1013",
+  },
+  "track": {
+    "dark": "#262a30",
+    "light": "#e1e4e8",
+  },
+  "wait-bar": {
+    "dark": "#3a3f46",
+    "light": "#b9bfc7",
+  },
+}
+`;
