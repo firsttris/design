@@ -1,0 +1,155 @@
+/*
+ * @firsttris/design: the tokens haul and namarr share (values from haul's ui/src/styles.css).
+ *
+ * Every colour is a pair light-dark(light, dark). The browser picks one by the color-scheme of the
+ * element, which this file derives from data-theme on <html>:
+ *   no data-theme or "dark"  → dark (the default of both apps)
+ *   "light"                  → light
+ *   "auto"                   → "light dark": the system's choice, live, without script
+ * An app that resolves Auto itself (haul's theme.ts) sets "light" or "dark"; one that leaves it to
+ * the browser (namarr) sets "auto". test/contrast.test.ts holds the WCAG AA floors of both themes.
+ *
+ * No name equals a variable of Tailwind's default theme (--radius-md, --shadow-sm, --text-xs …):
+ * these rules are not in a layer and would override it in a Tailwind app (the test checks it).
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* ---- Surfaces, from the page up ---- */
+  /* The page */
+  --bg: light-dark(#f5f6f8, #0f1113);
+  /* The sidebar or navigation bar */
+  --sidebar: light-dark(#eceef1, #14171a);
+  /* Cards, panels and fields */
+  --surface: light-dark(#ffffff, #15181b);
+  /* Raised boxes inside a surface: buttons, boxes in the sidebar, the options of a select */
+  --surface-2: light-dark(#fafbfc, #181b1f);
+  /* The body of a table */
+  --table: light-dark(#ffffff, #131619);
+  /* The head row of a table */
+  --table-head: light-dark(#f2f3f5, #171a1e);
+  /* The head row of a group inside a table (haul: a package) */
+  --pkg-row: light-dark(#f7f8fa, #15181c);
+  /* Dialogs and popovers */
+  --dialog: light-dark(#ffffff, #14171a);
+  /* Chips, tags, small badges */
+  --chip: light-dark(#e8eaee, #1f2328);
+  /* The chosen item: a nav entry, a segment, an option */
+  --active: light-dark(#dde0e5, #22262b);
+  /* A row or entry under the pointer */
+  --hover: light-dark(#e2e5e9, #1b1e22);
+  /* A button under the pointer */
+  --btn-hover: light-dark(#f0f2f4, #1d2025);
+  /* Chosen rows (a selection), tinted with the accent */
+  --selected: light-dark(#fbeed8, #2a2418);
+  /* The background of a neutral note */
+  --info-bg: light-dark(#f0f2f5, #1b1f24);
+  /* The background of an error note */
+  --err-bg: light-dark(#fdecea, #2a1b18);
+  /* A table row that failed */
+  --err-row: light-dark(#fdf1ef, #1c1414);
+  /* Inline code and code blocks, over any surface */
+  --code-bg: light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.3));
+  /* Behind a modal dialog */
+  --backdrop: light-dark(rgb(20 24 30 / 0.35), rgb(5 6 8 / 0.7));
+  /* The colour of shadows under popovers and dialogs */
+  --shadow: light-dark(rgb(20 24 30 / 0.18), rgb(0 0 0 / 0.55));
+  /* A dialog's whole shadow: lifted off the page in light, none in dark */
+  --dialog-shadow: 0 12px 32px light-dark(rgb(20 24 30 / 0.18), transparent);
+
+  /* ---- Lines ---- */
+  /* Dividers and frames of cards */
+  --line: light-dark(#dde0e4, #22262b);
+  /* Frames of the sidebar and of boxes in it */
+  --line-2: light-dark(#d6dae0, #23272c);
+  /* Frames of buttons and menus: quieter than a field's frame, a button names itself by its text */
+  --line-3: light-dark(#c6ccd3, #2d3238);
+  /* Lines between rows */
+  --line-soft: light-dark(#e8eaed, #1d2125);
+  /* A frame under the pointer */
+  --line-hover: light-dark(#a9b0b9, #3a4048);
+  /* The frame of a field, checkbox or radio: 3:1 on the surfaces, so it is seen without its text (WCAG 1.4.11) */
+  --control-line: light-dark(#868d97, #6b727c);
+  /* An error frame */
+  --err-line: light-dark(#f3c4bc, #4a2a24);
+
+  /* ---- Bars and meters ---- */
+  /* The empty part of a progress bar */
+  --track: light-dark(#e1e4e8, #262a30);
+  /* A bar that waits */
+  --wait-bar: light-dark(#b9bfc7, #3a3f46);
+  /* A second series in a bar or chart */
+  --bar-2: light-dark(#737c8a, #7a8494);
+
+  /* ---- Text, from strongest to faintest (each 4.5:1 on every surface, WCAG 1.4.3) ---- */
+  /* Headings, hover and the chosen item */
+  --text-strong: light-dark(#0e1013, #f5f6f7);
+  /* Body text */
+  --text: light-dark(#1c1f23, #e7e9ec);
+  /* Text in tables */
+  --text-2: light-dark(#262a2f, #dfe2e6);
+  /* Secondary text, text on chips */
+  --text-3: light-dark(#3b4148, #c3c8cf);
+  /* Labels, navigation */
+  --muted: light-dark(#4f5660, #aab0b8);
+  /* Hints, column heads */
+  --muted-2: light-dark(#59606a, #9aa1ab);
+  /* The faintest text: versions, timestamps */
+  --dim: light-dark(#5c636d, #8b929c);
+
+  /* ---- Accent: amber ---- */
+  /* The accent as text, links, frames and focus: darker in light, so it reads on white */
+  --accent: light-dark(#965200, #f0a43a);
+  /* The accent under the pointer */
+  --accent-hover: light-dark(#7a4300, #ffc36e);
+  /* The accent as a fill: primary buttons, checked boxes; a shade deeper in light */
+  --accent-fill: light-dark(#e8952f, #f0a43a);
+  --accent-fill-hover: light-dark(#d9831c, #ffc36e);
+  /* Text and icons on --accent-fill */
+  --on-accent: light-dark(#1a1208, #16130e);
+  /* The logo: the same amber in both themes, with dark ink on it */
+  --brand: #f0a43a;
+  --on-brand: #14171a;
+
+  /* ---- Status (text and icons; each 4.5:1 on every surface) ---- */
+  /* Done, healthy */
+  --ok: light-dark(#186b3b, #6fcf97);
+  /* Failed: text, icons, frames */
+  --err: light-dark(#b8321f, #f07a6a);
+  /* Error text on --err-bg and on tints of --err (4.5:1 where --err in light falls short) */
+  --err-text: light-dark(#a12c1b, #f5b3a8);
+  /* Information, links to help */
+  --info: light-dark(#1a5dab, #5fb3ff);
+
+  /* ---- Shape ---- */
+  /* Cards, panels, dialogs */
+  --radius: 12px;
+  /* Fields, buttons, menus, nav entries */
+  --radius-control: 8px;
+  /* Options in a list, small boxes */
+  --radius-item: 6px;
+  /* Checkboxes */
+  --radius-check: 4px;
+
+  /* ---- Focus ---- */
+  /* The ring around the element with keyboard focus: outline: var(--focus-ring) */
+  --focus-ring: 2px solid var(--accent);
+  --focus-offset: 2px;
+
+  /* ---- Type (fonts.css loads both faces) ---- */
+  --font: "Geist Variable", "Geist", system-ui, sans-serif;
+  --mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+:root[data-theme="auto"] {
+  color-scheme: light dark;
+}

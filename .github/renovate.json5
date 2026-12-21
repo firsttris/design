@@ -1,0 +1,23 @@
+// Renovate (GitHub App, https://github.com/apps/renovate): a pull request for each new release of
+// what the package builds on, plus the "Dependency Dashboard" issue listing what is open. Its own
+// pull request: Bun (packageManager in package.json, which CI's setup-bun reads).
+// Everything else (Fontsource, Biome, the actions) comes with the shared settings of
+// firsttris/workflows (renovate/default.json5): minor and patch updates once a month in one pull
+// request that merges itself when CI is green, majors on request in the dashboard.
+// Check with `bunx --package renovate renovate-config-validator .github/renovate.json5`.
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["github>firsttris/workflows//renovate/default.json5"],
+  packageRules: [
+    {
+      // Bun: packageManager (`bun`) and the types, in one PR
+      matchPackageNames: ["bun", "@types/bun"],
+      enabled: true,
+      groupName: "Bun",
+      sourceUrl: "https://github.com/oven-sh/bun",
+      schedule: ["at any time"],
+      automerge: false,
+      dependencyDashboardApproval: false,
+    },
+  ],
+}

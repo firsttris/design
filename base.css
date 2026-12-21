@@ -1,0 +1,184 @@
+/*
+ * @firsttris/design: the base styles haul and namarr share. All of them sit in the cascade layer
+ * `base`, so every style of the app wins over them: plain rules (haul) as well as Tailwind's
+ * components and utilities (namarr, import this file after "tailwindcss"). Needs tokens.css.
+ */
+@layer base {
+  /* The arrow of a native select in --muted; an image cannot take light-dark(), so one per theme */
+  :root {
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23aab0b8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5'/%3E%3C/svg%3E");
+  }
+  :root[data-theme="light"] {
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%234f5660' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5'/%3E%3C/svg%3E");
+  }
+  @media (prefers-color-scheme: light) {
+    :root[data-theme="auto"] {
+      --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%234f5660' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5'/%3E%3C/svg%3E");
+    }
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    /* Counters, percentages and times keep their width while they change */
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  /* Only the colour: haul's links carry no underline, namarr underlines those in running text */
+  a {
+    color: var(--accent);
+  }
+  a:hover {
+    color: var(--accent-hover);
+  }
+
+  :focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* Checkboxes and radios in the style of shadcn/ui, the same in every browser: a rounded square
+     filled with the accent and a check (a dash while partly chosen), a circle with a dot. */
+  input[type="checkbox"],
+  input[type="radio"] {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    flex-shrink: 0;
+    border: 1px solid var(--control-line);
+    border-radius: var(--radius-check);
+    background: transparent;
+    cursor: pointer;
+    transition:
+      background-color 0.12s,
+      border-color 0.12s;
+  }
+  input[type="radio"] {
+    border-radius: 50%;
+  }
+  input[type="checkbox"]:disabled,
+  input[type="radio"]:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  input[type="checkbox"]::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    background: var(--on-accent);
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    transform: scale(0);
+    transition: transform 0.12s;
+  }
+  input[type="checkbox"]:indeterminate::before {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
+  }
+  input[type="radio"]::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-fill);
+    transform: scale(0);
+    transition: transform 0.12s;
+  }
+  input[type="checkbox"]:checked,
+  input[type="checkbox"]:indeterminate {
+    border-color: var(--accent-fill);
+    background: var(--accent-fill);
+  }
+  input[type="radio"]:checked {
+    border-color: var(--accent-fill);
+  }
+  input[type="checkbox"]:checked::before,
+  input[type="checkbox"]:indeterminate::before,
+  input[type="radio"]:checked::before {
+    transform: scale(1);
+  }
+  input[type="checkbox"]:hover:not(:disabled):not(:checked),
+  input[type="radio"]:hover:not(:disabled):not(:checked) {
+    border-color: var(--accent);
+  }
+
+  /* Native selects: our own arrow, inside the field's padding (the app gives the field room for it
+     on the right, about 2rem); the options in the surface colours where the browser lets them. */
+  select {
+    appearance: none;
+    background-image: var(--select-arrow);
+    background-repeat: no-repeat;
+    background-position: right 0.7rem center;
+    background-size: 0.75rem;
+  }
+  select option {
+    background-color: var(--surface-2);
+    color: var(--text);
+  }
+
+  /* Browsers with customizable selects draw the whole list in the theme, hover included */
+  @supports (appearance: base-select) {
+    select,
+    ::picker(select) {
+      appearance: base-select;
+    }
+    /* The customizable select lays its text out at the top; centre it like the native one */
+    select {
+      display: inline-flex;
+      align-items: center;
+    }
+    select::picker-icon {
+      display: none;
+    }
+    ::picker(select) {
+      margin-top: 4px;
+      padding: 4px;
+      border: 1px solid var(--line-3);
+      border-radius: var(--radius-control);
+      background: var(--surface);
+      box-shadow: 0 12px 30px var(--shadow);
+    }
+    select option {
+      padding: 6px 10px;
+      border-radius: var(--radius-item);
+    }
+    select option::checkmark {
+      display: none;
+    }
+    select option:hover,
+    select option:focus-visible {
+      background-color: var(--active);
+      color: var(--text-strong);
+    }
+    select option:checked {
+      color: var(--accent);
+      font-weight: 600;
+    }
+  }
+
+  /* Text only screen readers read */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
