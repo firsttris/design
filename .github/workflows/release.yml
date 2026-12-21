@@ -1,8 +1,8 @@
 name: Release
 
 # A tag v<version> (the version in package.json): the checks of CI, then the packed tarball as an
-# asset of a GitHub release. Apps install it by its URL, without npm:
-#   "@firsttris/design": "https://github.com/firsttris/design/releases/download/v0.1.0/firsttris-design-0.1.0.tgz"
+# asset of a GitHub release. Apps install it by its tag, without npm, so Renovate can update it:
+#   "@firsttris/design": "github:firsttris/design#v0.1.1"
 on:
   push:
     tags: ["v*"]
@@ -38,5 +38,5 @@ jobs:
       - name: Create release
         run: |
           url="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$FILE"
-          printf 'Install:\n\n```json\n"@firsttris/design": "%s"\n```\n' "$url" > "$RUNNER_TEMP/notes.md"
+          printf 'Install:\n\n```json\n"@firsttris/design": "github:%s#%s"\n```\n\nPacked tarball: %s\n' "$GITHUB_REPOSITORY" "$TAG" "$url" > "$RUNNER_TEMP/notes.md"
           gh release create "$TAG" "$FILE" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --generate-notes --verify-tag
