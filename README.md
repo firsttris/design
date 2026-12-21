@@ -12,13 +12,17 @@ Geist Mono, and WCAG AA contrast checked in CI for both themes. CSS only, no com
 
 ## Install
 
-The package is not on npm; each release carries the packed tarball:
+The package is not on npm. Install it from GitHub by its release tag:
 
 ```json
 "dependencies": {
-  "@firsttris/design": "https://github.com/firsttris/design/releases/download/v0.1.0/firsttris-design-0.1.0.tgz"
+  "@firsttris/design": "github:firsttris/design#v0.1.1"
 }
 ```
+
+Renovate sees the tag (datasource `github-tags`) and opens a pull request for each new release, `bun.lock` included.
+Each release also carries the packed tarball (`…/releases/download/v0.1.1/firsttris-design-0.1.1.tgz`), but Renovate
+cannot update a plain tarball URL.
 
 `bun install` (or npm, pnpm) then also installs `@fontsource-variable/geist` and `@fontsource-variable/geist-mono`.
 
@@ -85,7 +89,8 @@ No token takes a name from Tailwind's default theme (`--radius-md`, `--shadow-sm
 
 ## Tokens
 
-Text tokens reach 4.5:1 on every surface, `--control-line` 3:1 on the page, the surfaces and dialogs, in both themes
+Text tokens reach 4.5:1 on every surface, `--control-line` 3:1 on every surface (rows under the pointer, active, chosen and failed
+rows and notes included), in both themes
 (`test/contrast.test.ts`; this table is checked against `tokens.css` there too).
 
 **Surfaces, from the page up**
@@ -122,7 +127,7 @@ Text tokens reach 4.5:1 on every surface, `--control-line` 3:1 on the page, the 
 | `--line-3` | `#c6ccd3` | `#2d3238` | Frames of buttons and menus: quieter than a field's frame, a button names itself by its text |
 | `--line-soft` | `#e8eaed` | `#1d2125` | Lines between rows |
 | `--line-hover` | `#a9b0b9` | `#3a4048` | A frame under the pointer |
-| `--control-line` | `#868d97` | `#6b727c` | The frame of a field, checkbox or radio: 3:1 on the surfaces, so it is seen without its text (WCAG 1.4.11) |
+| `--control-line` | `#79808a` | `#6b727c` | The frame of a field, checkbox or radio: 3:1 on every surface, hovered, active and chosen rows included, so it is seen without its text (WCAG 1.4.11) |
 | `--err-line` | `#f3c4bc` | `#4a2a24` | An error frame |
 
 **Bars and meters**

@@ -68,9 +68,10 @@ describe.each(THEMES)("%s", (theme) => {
     expect(misses(theme, ["err-text", "text"], ["err-bg", "err-row"], 4.5)).toEqual([]);
   });
 
-  // Not on --sidebar: fields sit on a surface there (light: 2.88:1 right on the sidebar)
-  it("frames of fields, checkboxes and radios reach 3:1 (WCAG 1.4.11)", () => {
-    expect(misses(theme, ["control-line"], ["bg", "surface", "surface-2", "table", "table-head", "dialog"], 3)).toEqual([]);
+  // Every surface a control can sit on, rows under the pointer, chosen and failed rows included
+  // (haul's checkboxes in hovered and selected rows, namarr's radios in an active option)
+  it("frames of fields, checkboxes and radios reach 3:1 on every surface (WCAG 1.4.11)", () => {
+    expect(misses(theme, ["control-line"], [...SURFACES, "selected", "info-bg", "err-bg", "err-row"], 3)).toEqual([]);
   });
 
   it("text on the accent and the brand fill reaches 4.5:1, also on hover", () => {
