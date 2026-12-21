@@ -49,8 +49,8 @@ for the select arrow.
 ## Palettes
 
 `tokens.css` carries amber, the accent of haul and namarr. `cyan.css` carries cyan, the accent of spielstand and
-stellwerk: it imports `tokens.css` and overrides only `--accent*`, `--on-accent`, `--brand`, `--on-brand`, `--selected` and
-`--info`. Everything else (surfaces, lines, text, status, shape, type) is the same in all four apps. A cyan app imports
+stellwerk: it imports `tokens.css`, overrides only `--accent*`, `--on-accent`, `--brand`, `--on-brand`, `--selected` and
+`--info`, and adds a warning (`--warn`, `--warn-bg`, `--warn-line`). Everything else (surfaces, lines, text, status, shape, type) is the same in all four apps. A cyan app imports
 `@firsttris/design/cyan.css` wherever the examples below import `tokens.css`.
 
 The amber values are pinned by a snapshot (`test/__snapshots__`): a palette for another app goes into a file of its own,
@@ -189,6 +189,9 @@ rows and notes included), in both themes
 | `--on-brand` | `#0c1418` | same |  |
 | `--selected` | `#dbeff7` | `#11272f` | Chosen rows, tinted with cyan |
 | `--info` | `#0a6a8e` | `#7fd0ee` | Information takes the accent: one accent colour, no extra blue |
+| `--warn` | `#7d5200` | `#f0b65a` | Added: warning text and icons, 4.5:1 on every surface. In amber the accent says "look here"; with cyan a warning needs its own colour |
+| `--warn-bg` | `#fbf0d8` | `#2b2212` | Added: the background of a warning note |
+| `--warn-line` | `#e2c684` | `#5c4722` | Added: the frame of a warning note |
 
 **Status (text and icons; each 4.5:1 on every surface)**
 

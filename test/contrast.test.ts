@@ -81,11 +81,17 @@ describe("cyan.css", () => {
     expect(cyanCss).toMatch(/^[^:]*@import "\.\/tokens\.css";\s*\n\s*\n?:root \{/m);
   });
 
-  it("only overrides tokens of tokens.css, and only the accent and what is tinted with it", () => {
-    expect([...cyanOverrides.keys()].filter((t) => !amber.has(t))).toEqual([]);
-    expect([...cyanOverrides.keys()].sort()).toEqual(
+  it("overrides only the accent and what is tinted with it, and adds only the warning", () => {
+    expect([...cyanOverrides.keys()].filter((t) => amber.has(t)).sort()).toEqual(
       ["accent", "accent-hover", "accent-fill", "accent-fill-hover", "on-accent", "brand", "on-brand", "selected", "info"].sort(),
     );
+    expect([...cyanOverrides.keys()].filter((t) => !amber.has(t)).sort()).toEqual(["warn", "warn-bg", "warn-line"]);
+  });
+
+  it.each(THEMES)("the warning reads at 4.5:1 on every surface and on its note (%s)", (theme) => {
+    const ratio = (fg: string, bg: string) => contrast(hex(cyan, theme, fg), hex(cyan, theme, bg));
+    expect([...SURFACES, "warn-bg"].filter((bg) => ratio("warn", bg) < 4.5)).toEqual([]);
+    expect(["text", "text-strong", "muted"].filter((fg) => ratio(fg, "warn-bg") < 4.5)).toEqual([]);
   });
 
   it("every colour is a light-dark() pair of two different values, but the brand", () => {
@@ -172,8 +178,8 @@ describe("README.md", () => {
 
   it("documents every token, and no token that is gone", () => {
     const documented = new Set([...readme.matchAll(/^\| `--([\w-]+)`/gm)].map((m) => m[1]!));
-    expect([...amber.keys()].filter((t) => !documented.has(t))).toEqual([]);
-    expect([...documented].filter((t) => !amber.has(t))).toEqual([]);
+    expect([...cyan.keys()].filter((t) => !documented.has(t))).toEqual([]);
+    expect([...documented].filter((t) => !cyan.has(t))).toEqual([]);
   });
 
   it("lists the overrides of cyan.css with their values", () => {
