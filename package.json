@@ -8,7 +8,7 @@
     "url": "git+https://github.com/firsttris/design.git"
   },
   "type": "module",
-  "packageManager": "bun@1.4.5",
+  "packageManager": "bun@1.5.0",
   "files": [
     "tokens.css",
     "cyan.css",
